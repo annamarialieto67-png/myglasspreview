@@ -37,10 +37,10 @@ Add the following HTML snippet where you want the preview to appear (likely near
 
 ## 3. Connecting the Custom Text Field
 
-Locate the custom text input field you use to collect the handwritten text from the customer. Often this is an input like:
+Locate the custom textarea field you use to collect the handwritten text from the customer. Often this is a textarea like:
 
 ```html
-<input type="text" id="custom-engraving-text" name="properties[Engraving]" placeholder="Enter text here">
+<textarea id="custom-engraving-text" name="properties[Engraving]" placeholder="Enter text here" rows="3"></textarea>
 ```
 
 Add the following Javascript to your theme (e.g., at the bottom of your product template, or inside your theme's main JS file like `theme.js` or `global.js`). 
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // 1. Target the iframe element
   var previewIframe = document.getElementById('wine-glass-preview-iframe');
   
-  // 2. Target your specific custom text input field
+  // 2. Target your specific custom textarea field
   // Replace 'custom-engraving-text' with the actual ID or class of your Shopify input
   var textInput = document.getElementById('custom-engraving-text');
   

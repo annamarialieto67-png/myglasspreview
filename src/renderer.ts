@@ -5,8 +5,8 @@ export class WineGlassRenderer {
   
   // Configuration options that can be tweaked
   public config = {
-    fontFamily: '"Brush Script MT", "Comic Sans MS", cursive',
-    fontSize: 54,
+    fontFamily: '"Anniejfont", "Brush Script MT", "Comic Sans MS", cursive',
+    fontSize: 82,
     fontColor: '#000000',
     textX: 512, // Center X coordinate for text placement
     textY: 500, // Center Y coordinate for text placement
@@ -76,6 +76,8 @@ export class WineGlassRenderer {
 
     if (!text.trim()) return;
 
+    const lines = text.split('\n');
+
     // 2. Offscreen Rendering (Flat Text)
     const offCanvas = document.createElement('canvas');
     const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
@@ -83,11 +85,17 @@ export class WineGlassRenderer {
 
     // Set an initial font to measure
     offCtx.font = `${this.config.fontSize}px ${this.config.fontFamily}`;
-    const textMetrics = offCtx.measureText(text);
-    const textWidth = Math.ceil(textMetrics.width);
-    const textHeight = this.config.fontSize * 2.5; // Plenty of padding for ascenders/descenders
+    
+    let maxTextWidth = 0;
+    for (const line of lines) {
+      const textMetrics = offCtx.measureText(line);
+      maxTextWidth = Math.max(maxTextWidth, Math.ceil(textMetrics.width));
+    }
 
-    offCanvas.width = textWidth + 100; // padding
+    const lineHeight = this.config.fontSize * 1.2;
+    const textHeight = (this.config.fontSize * 2.5) + (lineHeight * (lines.length - 1));
+
+    offCanvas.width = maxTextWidth + 100; // padding
     offCanvas.height = textHeight;
 
     offCtx.font = `${this.config.fontSize}px ${this.config.fontFamily}`;
@@ -96,7 +104,12 @@ export class WineGlassRenderer {
     offCtx.textBaseline = 'middle';
     
     // Draw flat text in the center of offscreen canvas
-    offCtx.fillText(text, offCanvas.width / 2, offCanvas.height / 2);
+    const totalTextHeight = lineHeight * (lines.length - 1);
+    const startY = (offCanvas.height - totalTextHeight) / 2;
+
+    lines.forEach((line, index) => {
+      offCtx.fillText(line, offCanvas.width / 2, startY + (index * lineHeight));
+    });
 
     // 3. Cylindrical Warp Projection onto Main Canvas
     const R = this.config.glassRadius;
