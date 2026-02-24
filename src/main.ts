@@ -50,8 +50,12 @@ const renderer = new WineGlassRenderer(canvas);
 let currentText = "Custom Text";
 
 renderer.initialize().then(() => {
-  document.fonts.ready.then(() => {
-    renderer.render(currentText);
+  // Force the browser to load the custom font before the initial render
+  // Canvas doesn't automatically trigger font downloads if the font isn't used in the HTML DOM
+  document.fonts.load('10px "Anniejfont"').then(() => {
+    document.fonts.ready.then(() => {
+      renderer.render(currentText);
+    });
   });
 });
 
