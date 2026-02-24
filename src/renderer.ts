@@ -8,6 +8,7 @@ export class WineGlassRenderer {
     fontFamily: '"Anniejfont", "Brush Script MT", "Comic Sans MS", cursive',
     fontSize: 82,
     fontColor: '#000000',
+    textAlign: 'center' as CanvasTextAlign,
     textX: 512, // Center X coordinate for text placement
     textY: 500, // Center Y coordinate for text placement
     baseImageUrl: '/blank-glass.png', // Background image of the glass
@@ -100,15 +101,22 @@ export class WineGlassRenderer {
 
     offCtx.font = `${this.config.fontSize}px ${this.config.fontFamily}`;
     offCtx.fillStyle = this.config.fontColor;
-    offCtx.textAlign = 'center';
+    offCtx.textAlign = this.config.textAlign;
     offCtx.textBaseline = 'middle';
     
     // Draw flat text in the center of offscreen canvas
     const totalTextHeight = lineHeight * (lines.length - 1);
     const startY = (offCanvas.height - totalTextHeight) / 2;
 
+    let startX = offCanvas.width / 2;
+    if (this.config.textAlign === 'left') {
+      startX = 50;
+    } else if (this.config.textAlign === 'right') {
+      startX = offCanvas.width - 50;
+    }
+
     lines.forEach((line, index) => {
-      offCtx.fillText(line, offCanvas.width / 2, startY + (index * lineHeight));
+      offCtx.fillText(line, startX, startY + (index * lineHeight));
     });
 
     // 3. Cylindrical Warp Projection onto Main Canvas

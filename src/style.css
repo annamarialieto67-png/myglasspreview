@@ -58,3 +58,23 @@ canvas {
   border-radius: 4px;
   font-size: 14px;
 }
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.control-group label {
+  width: 50px;
+}
+
+.control-group input[type="range"] {
+  flex-grow: 1;
+}
+
+.control-group span {
+  min-width: 25px;
+  text-align: right;
+}
