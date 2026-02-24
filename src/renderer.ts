@@ -1,0 +1,132 @@
+export class WineGlassRenderer {
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D | null;
+  private baseImage: HTMLImageElement | null = null;
+  
+  // Configuration options that can be tweaked
+  public config = {
+    fontFamily: '"Brush Script MT", "Comic Sans MS", cursive',
+    fontSize: 50,
+    fontColor: '#000000',
+    textX: 400, // Center X coordinate for text placement
+    textY: 450, // Center Y coordinate for text placement
+    baseImageUrl: '/blank-glass.jpg', // Placeholder for now
+    glassRadius: 180, // Simulation of the 3D cylinder radius in pixels
+    curveIntensity: 45, // How much the text dips to simulate the curve
+  };
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { willReadFrequently: true });
+    
+    this.canvas.width = 800;
+    this.canvas.height = 800;
+  }
+
+  public async initialize(): Promise<void> {
+    try {
+      this.baseImage = await this.loadImage(this.config.baseImageUrl);
+      this.canvas.width = this.baseImage.width;
+      this.canvas.height = this.baseImage.height;
+    } catch (e) {
+      console.warn("Base image not found, using a fallback background.");
+      this.baseImage = null; 
+    }
+  }
+
+  private loadImage(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  public render(text: string): void {
+    if (!this.ctx) return;
+
+    // 1. Draw Background
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    if (this.baseImage) {
+      this.ctx.drawImage(this.baseImage, 0, 0);
+    } else {
+      // Fallback background
+      this.ctx.fillStyle = '#f9f9f9';
+      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      
+      // Draw a dummy glass outline
+      this.ctx.strokeStyle = '#cccccc';
+      this.ctx.lineWidth = 4;
+      this.ctx.beginPath();
+      // Left side
+      this.ctx.moveTo(220, 200);
+      this.ctx.lineTo(220, 500);
+      this.ctx.quadraticCurveTo(220, 700, 400, 700); // Bottom curve
+      // Right side
+      this.ctx.quadraticCurveTo(580, 700, 580, 500);
+      this.ctx.lineTo(580, 200);
+      
+      // Top ellipse
+      this.ctx.moveTo(580, 200);
+      this.ctx.bezierCurveTo(580, 230, 220, 230, 220, 200);
+      this.ctx.bezierCurveTo(220, 170, 580, 170, 580, 200);
+      this.ctx.stroke();
+    }
+
+    if (!text.trim()) return;
+
+    // 2. Offscreen Rendering (Flat Text)
+    const offCanvas = document.createElement('canvas');
+    const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+    if (!offCtx) return;
+
+    // Set an initial font to measure
+    offCtx.font = `${this.config.fontSize}px ${this.config.fontFamily}`;
+    const textMetrics = offCtx.measureText(text);
+    const textWidth = Math.ceil(textMetrics.width);
+    const textHeight = this.config.fontSize * 2.5; // Plenty of padding for ascenders/descenders
+
+    offCanvas.width = textWidth + 100; // padding
+    offCanvas.height = textHeight;
+
+    offCtx.font = `${this.config.fontSize}px ${this.config.fontFamily}`;
+    offCtx.fillStyle = this.config.fontColor;
+    offCtx.textAlign = 'center';
+    offCtx.textBaseline = 'middle';
+    
+    // Draw flat text in the center of offscreen canvas
+    offCtx.fillText(text, offCanvas.width / 2, offCanvas.height / 2);
+
+    // 3. Cylindrical Warp Projection onto Main Canvas
+    const R = this.config.glassRadius;
+    const curveIntensity = this.config.curveIntensity;
+
+    // Iterate over horizontal pixels on the final destination around the center
+    // We only process the visible part of the cylinder (-R to R)
+    for (let dx = -R; dx <= R; dx++) {
+      // The angle around the cylinder from the front center
+      const theta = Math.asin(dx / R);
+      
+      // Calculate where this pixel comes from on the flat unrolled text
+      const arcLength = R * theta;
+      const srcX = Math.round(offCanvas.width / 2 + arcLength);
+
+      // If source X is outside the text bounds, skip drawing
+      if (srcX < 0 || srcX >= offCanvas.width) continue;
+
+      // Calculate how much this slice should drop down due to perspective
+      // (1 - cos(theta)) creates a parabolic-like dip that simulates the cylinder bottom curve
+      const dy = curveIntensity * (1 - Math.cos(theta));
+
+      // Draw this 1-pixel wide vertical slice
+      this.ctx.drawImage(
+        offCanvas,
+        srcX, 0, 1, offCanvas.height, // Source: 1 pixel wide slice
+        this.config.textX + dx,       // Dest X
+        this.config.textY - (offCanvas.height / 2) + dy, // Dest Y (shifted down)
+        1, offCanvas.height           // Dest Width/Height (no vertical scaling to avoid blur, just shift)
+      );
+    }
+  }
+}
