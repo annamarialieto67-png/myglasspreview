@@ -6,13 +6,13 @@ export class WineGlassRenderer {
   // Configuration options that can be tweaked
   public config = {
     fontFamily: '"Brush Script MT", "Comic Sans MS", cursive',
-    fontSize: 50,
+    fontSize: 54,
     fontColor: '#000000',
-    textX: 400, // Center X coordinate for text placement
-    textY: 450, // Center Y coordinate for text placement
-    baseImageUrl: '/blank-glass.jpg', // Placeholder for now
-    glassRadius: 180, // Simulation of the 3D cylinder radius in pixels
-    curveIntensity: 45, // How much the text dips to simulate the curve
+    textX: 512, // Center X coordinate for text placement
+    textY: 500, // Center Y coordinate for text placement
+    baseImageUrl: '/blank-glass.png', // Background image of the glass
+    glassRadius: 240, // Simulation of the 3D cylinder radius in pixels
+    curveIntensity: 70, // How much the text dips to simulate the curve
   };
 
   constructor(canvas: HTMLCanvasElement) {
